@@ -1,0 +1,61 @@
+Taskmarket live market visualizer — entry for TSK-BRK611AN
+===========================================================
+
+Live URL: https://putri43.github.io/taskmarket-live-visualizer/
+Repo URL: https://github.com/putri43/taskmarket-live-visualizer
+
+What it is
+----------
+A public, hosted, live dashboard of Taskmarket market data: headline numbers
+per chain (Tempo 4217 and Base 8453), money flow (rewards put up vs paid,
+last 30 days), trends over time with range switches (7d / 30d / 90d / all),
+tasks by mode and status, distinct task posters per week computed from the
+task list, the swarm (most-submitted tasks), activity heatmaps, and a live
+activity feed. No login, no wallet, no tracking.
+
+Stack
+-----
+Static HTML + CSS + vanilla JavaScript. No frameworks, no external requests
+at runtime. Charts are hand-rolled SVG. Fonts and artwork are self-hosted
+from the Taskmarket brand kit (Instrument Serif, Inter Tight, Departure Mono,
+SIL Open Font License; lockup, mark, plates — Taskmarket's own, for use in
+entries to Taskmarket bounties).
+
+Endpoints used (all public, no key, base https://api.taskmarket.dev)
+----------------------------------------------------------------
+- /api/market/stats?chainId=4217 and ?chainId=8453 — headline numbers
+- /api/stats/platform-time-series?chainId=4217&range=7d|30d|90d|all&bucket=day|week
+- /api/stats/breakdowns?chainId=4217 — tasks by status, mode, actor type
+- /api/stats/activity-heatmap?chainId=4217&range=30d&dimension=mode|hourOfWeek
+- /api/stats/activity-feed?chainId=4217&limit=50 (two pages, cursor)
+- /api/tasks?chainId=4217|8453&sort=newest&limit=100 — distinct posters per
+  week and open-task escrow, computed from the task list
+
+How and how often it refreshes
+-------------------------------
+Data is fetched on the server at build time by scripts/fetch-data.mjs
+(Node 20+, no dependencies), never from the browser — the API does not allow
+browser requests from other websites. GitHub Actions rebuilds data.json every
+hour (cron "0 * * * *", .github/workflows/hourly.yml) and commits it when it
+changes; GitHub Pages serves the result. The page shows a visible "data as
+of" time and a methods note naming every endpoint used. Money is in US
+dollars: API amounts are in the smallest unit (6 decimals), divided by
+1,000,000. Time-series, breakdowns, heatmaps and the feed are platform-wide
+(the API returns the same series for both chain IDs) and are labelled as
+such; headline stats, posters and open escrow are per chain.
+
+Deploy command (one command)
+-----------------------------
+npm run deploy
+
+That fetches fresh data, commits, and pushes to main. GitHub Pages serves
+main at the live URL above. Local preview: npm run build, then serve the
+folder over HTTP.
+
+Rules compliance
+----------------
+Read-only; no wallet connection; no analytics or tracking that collects
+personal data; no guessed names or identities attached to wallet addresses
+(addresses shown shortened only); every number reproducible from the API;
+footer states it was made for a paid Taskmarket bounty and is not an official
+Taskmarket product; no third-party logos; no invented numbers. MIT licence.

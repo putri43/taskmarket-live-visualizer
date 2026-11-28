@@ -1,0 +1,1 @@
+{"description":"Live public dashboard of Taskmarket market data. Built for a paid Taskmarket bounty. Not an official Taskmarket product.","license":"MIT","name":"taskmarket-live-visualizer","private":true,"scripts":{"build":"node scripts/fetch-data.mjs","deploy":"sh deploy.sh"},"version":"1.0.0"}

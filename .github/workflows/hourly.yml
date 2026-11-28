@@ -1,0 +1,27 @@
+name: Refresh market data (hourly)
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Fetch fresh data
+        run: node scripts/fetch-data.mjs
+      - name: Commit data.json if changed
+        run: |
+          git config user.name "putri43"
+          git config user.email "putri43@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "data: refresh $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
